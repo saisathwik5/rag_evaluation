@@ -94,9 +94,13 @@ class Chat:
                 recorded_emails.add(arguments["email"])
         return results
 
-    def chat(self, message, history, recorded_emails=set(), retrieved_chunks=None):
+    def chat(self, message, history, recorded_emails=None, retrieved_chunks=None):
+        if recorded_emails is None:
+            recorded_emails = set()
+
         if retrieved_chunks:
-            message += f"\n\nUse the following context if helpful:\n{retrieved_chunks}"
+            chunks_text = "\n\n".join(retrieved_chunks)
+            message += f"\n\nUse the following context if helpful:\n{chunks_text}"
 
         messages = [{"role": "system", "content": self._get_system_prompt()}] + history + [{"role": "user", "content": message}]
         done = False
@@ -122,13 +126,18 @@ class Chat:
 
         return response.choices[0].message.content, recorded_emails
 
-    def rerun(self, original_reply, message, history, feedback):
+    def rerun(self, original_reply, message, history, feedback, retrieved_chunks=None):
         updated_prompt = self._get_system_prompt()
         updated_prompt += (
             "\n\n## Previous answer rejected\nYou just tried to reply, but the quality control rejected your reply.\n"
             f"## Your attempted answer:\n{original_reply}\n\n"
             f"## Reason for rejection:\n{feedback}\n"
         )
+
+        if retrieved_chunks:
+            chunks_text = "\n\n".join(retrieved_chunks)
+            message += f"\n\nUse the following context if helpful:\n{chunks_text}"
+
         messages = [{"role": "system", "content": updated_prompt}] + history + [{"role": "user", "content": message}]
         response = self.client.chat.completions.create(model=self.model, messages=messages)
         return response.choices[0].message.content

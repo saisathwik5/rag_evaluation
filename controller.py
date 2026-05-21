@@ -15,7 +15,7 @@ class ChatbotController:
 
         while not evaluation.is_acceptable:
             print("Retrying due to failed evaluation...")
-            reply = self.chatbot.rerun(reply, message, history, evaluation.feedback)
+            reply = self.chatbot.rerun(reply, message, history, evaluation.feedback, chunks)
             evaluation = self.evaluator.evaluate(reply, message, history)
 
         return reply, new_recorded_emails

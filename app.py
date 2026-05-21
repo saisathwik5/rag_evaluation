@@ -11,8 +11,8 @@ with gr.Blocks() as demo:
     processed_emails_state = gr.State([])
 
     def respond(user_msg, history, recorded_emails_state):
-        history.append({"role":"user", "content":user_msg})
         reply, emails = controller.get_response(message=user_msg, history=history, recorded_emails=set(recorded_emails_state))
+        history.append({"role":"user", "content":user_msg})
         history.append({"role":"assistant", "content":reply})
 
         return history, history, list(emails)
